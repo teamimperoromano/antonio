@@ -17,8 +17,10 @@
       margin: 0;
       padding: 0;
       width: 100%;
-      height: 100%;
-      overflow: hidden;
+      min-height: 100dvh;
+      overflow-x: hidden;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
       background-color: #09090b;
       color: #f4f4f5;
       font-family: 'Poppins', sans-serif;
@@ -74,7 +76,12 @@
       z-index: 15;
     }
 
-    /* Scrollbar elegante nei modali */
+    /* Scrollbar elegante nei modali e su mobile */
+    .custom-scrollbar {
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-y;
+    }
     .custom-scrollbar::-webkit-scrollbar {
       width: 6px;
       height: 6px;
@@ -114,7 +121,7 @@
   <canvas id="snowCanvas" class="hidden"></canvas>
 
   <!-- CONTENUTO PRINCIPALE HOME -->
-  <main class="relative z-20 flex flex-col items-center justify-center w-full h-full px-6 text-center">
+  <main class="relative z-20 flex flex-col items-center justify-center w-full min-h-[100dvh] px-6 py-16 text-center touch-pan-y">
     <div class="max-w-4xl flex flex-col items-center">
 
       <!-- LOGO CONCESSIONARIO -->
@@ -219,26 +226,26 @@
       title="Attiva / Disattiva Musica"
       class="cursor-pointer p-2.5 rounded-full bg-zinc-950/60 hover:bg-zinc-900/90 border border-white/10 text-zinc-400 hover:text-amber-400 backdrop-blur-md transition-all duration-200 shadow-lg"
     >
-      <svg id="iconAudioOff" class="w-4 h-4 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+      <svg id="iconAudioOff" class="w-4 h-4 hidden pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
         <path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
         <path stroke-linecap="round" stroke-linejoin="round" d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2" />
       </svg>
-      <svg id="iconAudioOn" class="w-4 h-4 hidden text-amber-400 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+      <svg id="iconAudioOn" class="w-4 h-4 text-amber-400 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
         <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
       </svg>
     </button>
   </div>
 
   <!-- ELEMENTO AUDIO NASCOSTO -->
-  <audio id="bgAudio" loop preload="auto">
+  <audio id="bgAudio" loop autoplay preload="auto">
     <source id="audioSource" src="https://cdn.pixabay.com/download/audio/2022/05/27/audio_1808fbf07a.mp3?filename=lofi-study-112191.mp3" type="audio/mpeg" />
   </audio>
 
   <!-- ==================== MODALE SHOWROOM VEICOLI ==================== -->
-  <div id="showroomModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-md p-4">
-    <div class="w-full max-w-6xl h-[88vh] rounded-2xl bg-zinc-950 border border-white/15 shadow-2xl flex flex-col overflow-hidden">
+  <div id="showroomModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-md p-3 sm:p-4 overflow-y-auto custom-scrollbar">
+    <div class="w-full max-w-6xl max-h-[90dvh] rounded-2xl bg-zinc-950 border border-white/15 shadow-2xl flex flex-col overflow-hidden my-auto">
       <!-- Header Showroom -->
-      <div class="flex flex-wrap items-center justify-between gap-4 px-6 py-4 border-b border-white/10 bg-zinc-900/90">
+      <div class="flex flex-wrap items-center justify-between gap-4 px-6 py-4 border-b border-white/10 bg-zinc-900/90 shrink-0">
         <div>
           <h2 id="showroomModalTitle" style="font-family: 'Cinzel', serif; font-size: 26px;" class="font-bold text-amber-400 uppercase tracking-wide">
             Catalogo Showroom Ufficiale
@@ -253,7 +260,7 @@
       </div>
 
       <!-- Filtri Categoria -->
-      <div id="showroomFilters" class="px-6 py-3 bg-zinc-900/50 border-b border-white/10 flex items-center gap-2 overflow-x-auto custom-scrollbar">
+      <div id="showroomFilters" class="px-6 py-3 bg-zinc-900/50 border-b border-white/10 flex items-center gap-2 overflow-x-auto custom-scrollbar shrink-0">
         <button type="button" data-cat="Tutti" class="cat-filter-btn cursor-pointer px-4 py-1.5 rounded-lg text-xs font-semibold bg-amber-500 text-zinc-950">Tutti</button>
         <button type="button" data-cat="Super" class="cat-filter-btn cursor-pointer px-4 py-1.5 rounded-lg text-xs font-semibold bg-zinc-800 text-zinc-300 hover:bg-zinc-700">Super</button>
         <button type="button" data-cat="Sportive" class="cat-filter-btn cursor-pointer px-4 py-1.5 rounded-lg text-xs font-semibold bg-zinc-800 text-zinc-300 hover:bg-zinc-700">Sportive</button>
@@ -271,9 +278,9 @@
   </div>
 
   <!-- ==================== MODALE LA NOSTRA STORIA ==================== -->
-  <div id="historyModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-md p-4">
-    <div class="w-full max-w-2xl rounded-2xl bg-zinc-950 border border-amber-500/30 shadow-2xl overflow-hidden flex flex-col max-h-[85vh]">
-      <div class="flex items-center justify-between px-6 py-4 border-b border-white/10 bg-zinc-900">
+  <div id="historyModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-md p-3 sm:p-4 overflow-y-auto custom-scrollbar">
+    <div class="w-full max-w-2xl rounded-2xl bg-zinc-950 border border-amber-500/30 shadow-2xl overflow-hidden flex flex-col max-h-[88dvh] my-auto">
+      <div class="flex items-center justify-between px-6 py-4 border-b border-white/10 bg-zinc-900 shrink-0">
         <div class="flex items-center gap-2.5">
           <span id="historyYearBadge" class="px-2.5 py-0.5 rounded-md bg-amber-500/20 border border-amber-500/40 text-amber-400 text-xs font-bold">DAL 2021</span>
           <h2 id="historyModalTitle" style="font-family: 'Cinzel', serif; font-size: 22px;" class="font-bold text-white uppercase">
@@ -297,8 +304,8 @@ Ogni veicolo nel nostro showroom viene selezionato, testato e certificato dai no
   </div>
 
   <!-- ==================== MODALE LOGIN ADMIN ==================== -->
-  <div id="adminLoginModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-md p-4">
-    <div class="w-full max-w-sm rounded-2xl bg-zinc-900 border border-white/15 shadow-2xl overflow-hidden">
+  <div id="adminLoginModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-md p-3 sm:p-4 overflow-y-auto custom-scrollbar">
+    <div class="w-full max-w-sm rounded-2xl bg-zinc-900 border border-white/15 shadow-2xl overflow-hidden my-auto">
       <div class="flex items-center justify-between px-6 py-4 border-b border-white/10 bg-zinc-950">
         <div class="flex items-center gap-2">
           <div class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></div>
@@ -346,11 +353,11 @@ Ogni veicolo nel nostro showroom viene selezionato, testato e certificato dai no
   </div>
 
   <!-- ==================== PANNELLO ADMIN COMPLETO ==================== -->
-  <div id="adminModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-md p-4">
-    <div class="w-full max-w-4xl rounded-2xl bg-zinc-900 border border-white/15 shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
+  <div id="adminModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-md p-3 sm:p-4 overflow-y-auto custom-scrollbar">
+    <div class="w-full max-w-4xl rounded-2xl bg-zinc-900 border border-white/15 shadow-2xl overflow-hidden flex flex-col max-h-[92dvh] my-auto">
       
       <!-- Header Pannello Admin -->
-      <div class="flex flex-wrap items-center justify-between gap-2 px-6 py-4 border-b border-white/10 bg-zinc-950">
+      <div class="flex flex-wrap items-center justify-between gap-2 px-6 py-4 border-b border-white/10 bg-zinc-950 shrink-0">
         <div class="flex items-center gap-3">
           <div class="p-2 rounded-lg bg-amber-500/15 text-amber-400">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -380,7 +387,7 @@ Ogni veicolo nel nostro showroom viene selezionato, testato e certificato dai no
       </div>
 
       <!-- Navigazione Schede Admin -->
-      <div class="flex border-b border-white/10 bg-zinc-950/60 px-4 overflow-x-auto custom-scrollbar">
+      <div class="flex border-b border-white/10 bg-zinc-950/60 px-4 overflow-x-auto custom-scrollbar shrink-0">
         <button type="button" data-tab="tab-visual" class="admin-tab cursor-pointer px-3.5 py-3 text-xs font-semibold border-b-2 border-amber-500 text-amber-400 whitespace-nowrap transition">
           Logo & Sfondo
         </button>
@@ -732,7 +739,12 @@ Ogni veicolo nel nostro showroom viene selezionato, testato e certificato dai no
         <!-- 5. SCHEDA MUSICA -->
         <div id="tab-audio" class="admin-tab-content hidden space-y-6">
           <div class="p-4 rounded-xl bg-zinc-950/70 border border-white/10 space-y-4">
-            <h3 class="text-sm font-bold text-amber-400 uppercase tracking-wider">Musichetta Sottofondo</h3>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-sm font-bold text-amber-400 uppercase tracking-wider">Musichetta Sottofondo</h3>
+              <button id="useDefaultTrackBtn" type="button" class="cursor-pointer px-3 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 text-xs font-semibold transition">
+                ♪ Imposta Musica Base ("Lounge Showroom Default")
+              </button>
+            </div>
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
@@ -797,7 +809,7 @@ Ogni veicolo nel nostro showroom viene selezionato, testato e certificato dai no
       </div>
 
       <!-- Footer Salvataggio -->
-      <div class="flex flex-wrap items-center justify-between gap-3 px-6 py-4 border-t border-white/10 bg-zinc-950">
+      <div class="flex flex-wrap items-center justify-between gap-3 px-6 py-4 border-t border-white/10 bg-zinc-950 shrink-0">
         <span id="saveStatus" class="text-xs text-emerald-400 opacity-0 transition-opacity duration-300 font-medium">✓ Tutte le modifiche salvate online!</span>
         <div class="flex items-center gap-3 ml-auto">
           <button id="saveAdminBtn" type="button" class="cursor-pointer px-6 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 active:scale-95 text-zinc-950 font-bold text-xs tracking-wide uppercase transition">
@@ -840,8 +852,10 @@ Ogni veicolo nel nostro showroom viene selezionato, testato e certificato dai no
       }
 
       // --- STATO PREDEFINITO ---
-      const LOCAL_STORAGE_KEY = 'rp_dealer_site_config_v3';
-      const AUTH_SESSION_KEY = 'rp_dealer_admin_logged_v3';
+      const LOCAL_STORAGE_KEY = 'rp_dealer_site_config_v4';
+      const AUTH_SESSION_KEY = 'rp_dealer_admin_logged_v4';
+      const DEFAULT_TRACK_URL = 'https://cdn.pixabay.com/download/audio/2022/05/27/audio_1808fbf07a.mp3?filename=lofi-study-112191.mp3';
+      const DEFAULT_TRACK_NAME = 'Lounge Showroom Default';
 
       const defaultVehicles = [
         {
@@ -899,8 +913,8 @@ Ogni veicolo nel nostro showroom viene selezionato, testato e certificato dai no
         bgUrl: 'https://images.unsplash.com/photo-1603584173870-7f23fdae1b7a?auto=format&fit=crop&w=2070&q=85',
         zoomSpeed: 24,
         bgOpacity: 80,
-        audioUrl: 'https://cdn.pixabay.com/download/audio/2022/05/27/audio_1808fbf07a.mp3?filename=lofi-study-112191.mp3',
-        audioName: 'Lounge Showroom Default',
+        audioUrl: DEFAULT_TRACK_URL,
+        audioName: DEFAULT_TRACK_NAME,
         volume: 0.35,
         adminUser: 'admin',
         adminPass: 'admin123',
@@ -916,7 +930,7 @@ Ogni veicolo nel nostro showroom viene selezionato, testato e certificato dai no
       } catch (e) {}
 
       let isAuthenticated = sessionStorage.getItem(AUTH_SESSION_KEY) === 'true';
-      let isPlaying = false;
+      let userMutedAudio = false;
       let currentCategoryFilter = 'Tutti';
       let tempUploadedCarImage = '';
 
@@ -1047,9 +1061,69 @@ Ogni veicolo nel nostro showroom viene selezionato, testato e certificato dai no
         });
       }
 
+      // --- CONTROLLI AUDIO ATTIVO ALL'APERTURA ---
+      function updateAudioIcons(playing) {
+        if (playing && !userMutedAudio) {
+          iconAudioOff.classList.add('hidden');
+          iconAudioOn.classList.remove('hidden');
+        } else {
+          iconAudioOn.classList.add('hidden');
+          iconAudioOff.classList.remove('hidden');
+        }
+      }
+
+      function attemptAutoplayAudio() {
+        if (userMutedAudio) {
+          updateAudioIcons(false);
+          return;
+        }
+        bgAudio.volume = state.volume;
+        bgAudio.play().then(() => {
+          updateAudioIcons(true);
+        }).catch(() => {
+          updateAudioIcons(false);
+        });
+      }
+
+      function unlockAudioOnFirstInteraction() {
+        if (userMutedAudio) return;
+        bgAudio.volume = state.volume;
+        bgAudio.play().then(() => {
+          updateAudioIcons(true);
+        }).catch(() => {});
+      }
+
+      document.addEventListener('pointerdown', unlockAudioOnFirstInteraction, { passive: true });
+      document.addEventListener('keydown', unlockAudioOnFirstInteraction, { passive: true });
+
+      function toggleAudioPlayback() {
+        if (!bgAudio.paused && !userMutedAudio) {
+          userMutedAudio = true;
+          bgAudio.pause();
+          updateAudioIcons(false);
+        } else {
+          userMutedAudio = false;
+          bgAudio.volume = state.volume;
+          bgAudio.play().then(() => updateAudioIcons(true)).catch(() => {});
+        }
+      }
+
+      quickAudioBtn.addEventListener('click', toggleAudioPlayback);
+      document.getElementById('adminTestAudioBtn').addEventListener('click', toggleAudioPlayback);
+
+      quickVolumeSlider.addEventListener('input', (e) => {
+        state.volume = parseFloat(e.target.value);
+        bgAudio.volume = state.volume;
+        if (state.volume > 0 && userMutedAudio) {
+          userMutedAudio = false;
+          bgAudio.play().then(() => updateAudioIcons(true)).catch(() => {});
+        }
+        document.getElementById('adminVolumeSlider').value = state.volume;
+        document.getElementById('adminVolVal').textContent = `${Math.round(state.volume * 100)}%`;
+      });
+
       // --- APPLICAZIONE STATO ALL'INTERFACCIA ---
       function applyStateToUI() {
-        // Testi Home
         dealerTitle.textContent = state.title || defaultState.title;
         dealerTitle.style.fontFamily = state.titleFont || defaultState.titleFont;
         dealerTitle.style.fontSize = `${state.titleSize || 54}px`;
@@ -1061,7 +1135,6 @@ Ogni veicolo nel nostro showroom viene selezionato, testato e certificato dai no
         primaryBtnText.textContent = state.primaryBtn || defaultState.primaryBtn;
         historyBtnText.textContent = state.historyBtn || defaultState.historyBtn;
 
-        // Evento Speciale
         if (state.eventActive) {
           specialEventBanner.classList.remove('hidden');
           specialEventText.textContent = state.eventText || defaultState.eventText;
@@ -1075,7 +1148,6 @@ Ogni veicolo nel nostro showroom viene selezionato, testato e certificato dai no
           specialEventBanner.classList.add('hidden');
         }
 
-        // La Nostra Storia & Titoli Sotto-sezioni
         historyYearBadge.textContent = state.historyBadge || defaultState.historyBadge;
         historyModalTitle.textContent = state.historyTitle || defaultState.historyTitle;
         historyModalTitle.style.fontFamily = state.titleFont || defaultState.titleFont;
@@ -1088,7 +1160,6 @@ Ogni veicolo nel nostro showroom viene selezionato, testato e certificato dai no
         historyModalBody.style.fontFamily = state.subFont || defaultState.subFont;
         historyModalBody.style.fontSize = `${state.secBodySize || 16}px`;
 
-        // Logo
         if (state.logoUrl && state.logoUrl.trim() !== '') {
           defaultSvgLogo.classList.add('hidden');
           customLogoImg.classList.remove('hidden');
@@ -1101,26 +1172,23 @@ Ogni veicolo nel nostro showroom viene selezionato, testato e certificato dai no
           defaultSvgLogo.style.height = `${state.logoSize}px`;
         }
 
-        // Sfondo Animato
         bgImage.src = state.bgUrl || defaultState.bgUrl;
         bgImage.style.setProperty('--zoom-duration', `${state.zoomSpeed}s`);
         bgImage.style.opacity = `${state.bgOpacity / 100}`;
 
-        // Neve
         updateSnowState(Boolean(state.snowEnabled));
 
-        // Audio
-        if (state.audioUrl && audioSource.src !== state.audioUrl) {
-          audioSource.src = state.audioUrl;
+        const targetAudioUrl = state.audioUrl || DEFAULT_TRACK_URL;
+        if (audioSource.getAttribute('src') !== targetAudioUrl) {
+          audioSource.setAttribute('src', targetAudioUrl);
           bgAudio.load();
-          if (isPlaying) {
-            bgAudio.play().catch(() => {});
+          if (!userMutedAudio) {
+            bgAudio.play().then(() => updateAudioIcons(true)).catch(() => updateAudioIcons(false));
           }
         }
         bgAudio.volume = state.volume;
         quickVolumeSlider.value = state.volume;
 
-        // Render Showroom & Lista Admin
         renderShowroomGrid();
         renderAdminCarsList();
         syncAdminInputsWithState();
@@ -1171,10 +1239,10 @@ Ogni veicolo nel nostro showroom viene selezionato, testato e certificato dai no
         document.getElementById('adminBgOpacity').value = state.bgOpacity;
         document.getElementById('bgOpacityVal').textContent = `${state.bgOpacity}%`;
 
-        document.getElementById('adminAudioUrl').value = state.audioUrl.startsWith('data:') ? '' : state.audioUrl;
+        document.getElementById('adminAudioUrl').value = (state.audioUrl && !state.audioUrl.startsWith('data:') && state.audioUrl !== DEFAULT_TRACK_URL) ? state.audioUrl : '';
         document.getElementById('adminVolumeSlider').value = state.volume;
         document.getElementById('adminVolVal').textContent = `${Math.round(state.volume * 100)}%`;
-        document.getElementById('currentTrackLabel').textContent = `Brano attivo: ${state.audioName}`;
+        document.getElementById('currentTrackLabel').textContent = `Brano attivo: ${state.audioName || DEFAULT_TRACK_NAME}`;
         document.getElementById('adminNewUsername').value = state.adminUser;
 
         const hint = document.getElementById('defaultCredsHint');
@@ -1284,7 +1352,6 @@ Ogni veicolo nel nostro showroom viene selezionato, testato e certificato dai no
           </div>
         `).join('');
 
-        // Associa eventi Modifica / Elimina
         container.querySelectorAll('[data-edit-car]').forEach(btn => {
           btn.addEventListener('click', () => {
             const id = btn.getAttribute('data-edit-car');
@@ -1376,37 +1443,6 @@ Ogni veicolo nel nostro showroom viene selezionato, testato e certificato dai no
       });
 
       document.getElementById('cancelEditCarBtn').addEventListener('click', resetCarForm);
-
-      // --- CONTROLLI AUDIO ---
-      function updateAudioIcons(playing) {
-        isPlaying = playing;
-        if (playing) {
-          iconAudioOff.classList.add('hidden');
-          iconAudioOn.classList.remove('hidden');
-        } else {
-          iconAudioOn.classList.add('hidden');
-          iconAudioOff.classList.remove('hidden');
-        }
-      }
-
-      function toggleAudioPlayback() {
-        if (bgAudio.paused) {
-          bgAudio.play().then(() => updateAudioIcons(true)).catch(() => {});
-        } else {
-          bgAudio.pause();
-          updateAudioIcons(false);
-        }
-      }
-
-      quickAudioBtn.addEventListener('click', toggleAudioPlayback);
-      document.getElementById('adminTestAudioBtn').addEventListener('click', toggleAudioPlayback);
-
-      quickVolumeSlider.addEventListener('input', (e) => {
-        state.volume = parseFloat(e.target.value);
-        bgAudio.volume = state.volume;
-        document.getElementById('adminVolumeSlider').value = state.volume;
-        document.getElementById('adminVolVal').textContent = `${Math.round(state.volume * 100)}%`;
-      });
 
       // --- MODALI HOME (SHOWROOM & LA NOSTRA STORIA) ---
       const showroomModal = document.getElementById('showroomModal');
@@ -1518,7 +1554,6 @@ Ogni veicolo nel nostro showroom viene selezionato, testato e certificato dai no
         adminModal.classList.remove('flex');
       });
 
-      // Navigazione Schede Admin
       document.querySelectorAll('.admin-tab').forEach(tab => {
         tab.addEventListener('click', () => {
           document.querySelectorAll('.admin-tab').forEach(t => {
@@ -1686,7 +1721,16 @@ Ogni veicolo nel nostro showroom viene selezionato, testato e certificato dai no
         applyStateToUI();
       });
 
-      // Musica
+      // Musica: Ripristino rapido brano predefinito + upload + URL
+      document.getElementById('useDefaultTrackBtn').addEventListener('click', () => {
+        state.audioUrl = DEFAULT_TRACK_URL;
+        state.audioName = DEFAULT_TRACK_NAME;
+        userMutedAudio = false;
+        document.getElementById('adminAudioUrl').value = '';
+        applyStateToUI();
+        bgAudio.play().then(() => updateAudioIcons(true)).catch(() => {});
+      });
+
       document.getElementById('adminAudioUpload').addEventListener('change', (e) => {
         const file = e.target.files[0];
         if (!file) return;
@@ -1694,6 +1738,7 @@ Ogni veicolo nel nostro showroom viene selezionato, testato e certificato dai no
         reader.onload = (ev) => {
           state.audioUrl = ev.target.result;
           state.audioName = file.name;
+          userMutedAudio = false;
           document.getElementById('adminAudioUrl').value = '';
           applyStateToUI();
           bgAudio.play().then(() => updateAudioIcons(true)).catch(() => {});
@@ -1706,7 +1751,9 @@ Ogni veicolo nel nostro showroom viene selezionato, testato e certificato dai no
         if (url) {
           state.audioUrl = url;
           state.audioName = 'Brano Personalizzato (Link)';
+          userMutedAudio = false;
           applyStateToUI();
+          bgAudio.play().then(() => updateAudioIcons(true)).catch(() => {});
         }
       });
 
@@ -1748,8 +1795,9 @@ Ogni veicolo nel nostro showroom viene selezionato, testato e certificato dai no
         await persistState(true);
       });
 
-      // Avvio immediato UI
+      // Avvio immediato UI + tentativo autoplay
       applyStateToUI();
+      attemptAutoplayAudio();
 
       // Connessione Asincrona a Firebase Realtime Database
       try {
@@ -1772,6 +1820,7 @@ Ogni veicolo nel nostro showroom viene selezionato, testato e certificato dai no
               localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(state));
             } catch (e) {}
             applyStateToUI();
+            attemptAutoplayAudio();
           } else {
             persistState(false);
           }
