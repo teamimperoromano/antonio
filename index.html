@@ -237,9 +237,7 @@
   </div>
 
   <!-- ELEMENTO AUDIO NASCOSTO -->
-  <audio id="bgAudio" loop autoplay preload="auto">
-    <source id="audioSource" src="https://cdn.pixabay.com/download/audio/2022/05/27/audio_1808fbf07a.mp3?filename=lofi-study-112191.mp3" type="audio/mpeg" />
-  </audio>
+  <audio id="bgAudio" loop autoplay preload="auto"></audio>
 
   <!-- ==================== MODALE SHOWROOM VEICOLI ==================== -->
   <div id="showroomModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-md p-3 sm:p-4 overflow-y-auto custom-scrollbar">
@@ -852,8 +850,8 @@ Ogni veicolo nel nostro showroom viene selezionato, testato e certificato dai no
       }
 
       // --- STATO PREDEFINITO ---
-      const LOCAL_STORAGE_KEY = 'rp_dealer_site_config_v4';
-      const AUTH_SESSION_KEY = 'rp_dealer_admin_logged_v4';
+      const LOCAL_STORAGE_KEY = 'rp_dealer_site_config_v5';
+      const AUTH_SESSION_KEY = 'rp_dealer_admin_logged_v5';
       const DEFAULT_TRACK_URL = 'https://cdn.pixabay.com/download/audio/2022/05/27/audio_1808fbf07a.mp3?filename=lofi-study-112191.mp3';
       const DEFAULT_TRACK_NAME = 'Lounge Showroom Default';
 
@@ -952,7 +950,6 @@ Ogni veicolo nel nostro showroom viene selezionato, testato e certificato dai no
       const showroomModalTitle = document.getElementById('showroomModalTitle');
 
       const bgAudio = document.getElementById('bgAudio');
-      const audioSource = document.getElementById('audioSource');
       const quickAudioBtn = document.getElementById('quickAudioBtn');
       const quickVolumeSlider = document.getElementById('quickVolumeSlider');
       const iconAudioOff = document.getElementById('iconAudioOff');
@@ -1061,7 +1058,7 @@ Ogni veicolo nel nostro showroom viene selezionato, testato e certificato dai no
         });
       }
 
-      // --- CONTROLLI AUDIO ATTIVO ALL'APERTURA ---
+      // --- GESTIONE AUDIO DEFINITIVA (CAMBIO TRACCIA + AUTOPLAY) ---
       function updateAudioIcons(playing) {
         if (playing && !userMutedAudio) {
           iconAudioOff.classList.add('hidden');
@@ -1072,25 +1069,47 @@ Ogni veicolo nel nostro showroom viene selezionato, testato e certificato dai no
         }
       }
 
+      function setAndPlayAudioTrack(url, forcePlay = false) {
+        const targetUrl = (url || DEFAULT_TRACK_URL).trim();
+        const currentSrc = bgAudio.getAttribute('data-current-url') || '';
+
+        if (currentSrc !== targetUrl) {
+          bgAudio.pause();
+          bgAudio.setAttribute('data-current-url', targetUrl);
+          bgAudio.src = targetUrl;
+          bgAudio.load();
+          bgAudio.currentTime = 0;
+        }
+
+        bgAudio.volume = state.volume;
+
+        if ((forcePlay || !userMutedAudio) && bgAudio.paused) {
+          bgAudio.play().then(() => {
+            updateAudioIcons(true);
+          }).catch(() => {
+            updateAudioIcons(false);
+          });
+        }
+      }
+
       function attemptAutoplayAudio() {
         if (userMutedAudio) {
           updateAudioIcons(false);
           return;
         }
-        bgAudio.volume = state.volume;
-        bgAudio.play().then(() => {
-          updateAudioIcons(true);
-        }).catch(() => {
-          updateAudioIcons(false);
-        });
+        setAndPlayAudioTrack(state.audioUrl || DEFAULT_TRACK_URL, true);
       }
 
       function unlockAudioOnFirstInteraction() {
         if (userMutedAudio) return;
-        bgAudio.volume = state.volume;
-        bgAudio.play().then(() => {
-          updateAudioIcons(true);
-        }).catch(() => {});
+        if (bgAudio.paused) {
+          bgAudio.volume = state.volume;
+          bgAudio.play().then(() => {
+            updateAudioIcons(true);
+            document.removeEventListener('pointerdown', unlockAudioOnFirstInteraction);
+            document.removeEventListener('keydown', unlockAudioOnFirstInteraction);
+          }).catch(() => {});
+        }
       }
 
       document.addEventListener('pointerdown', unlockAudioOnFirstInteraction, { passive: true });
@@ -1103,8 +1122,7 @@ Ogni veicolo nel nostro showroom viene selezionato, testato e certificato dai no
           updateAudioIcons(false);
         } else {
           userMutedAudio = false;
-          bgAudio.volume = state.volume;
-          bgAudio.play().then(() => updateAudioIcons(true)).catch(() => {});
+          setAndPlayAudioTrack(state.audioUrl || DEFAULT_TRACK_URL, true);
         }
       }
 
@@ -1178,14 +1196,7 @@ Ogni veicolo nel nostro showroom viene selezionato, testato e certificato dai no
 
         updateSnowState(Boolean(state.snowEnabled));
 
-        const targetAudioUrl = state.audioUrl || DEFAULT_TRACK_URL;
-        if (audioSource.getAttribute('src') !== targetAudioUrl) {
-          audioSource.setAttribute('src', targetAudioUrl);
-          bgAudio.load();
-          if (!userMutedAudio) {
-            bgAudio.play().then(() => updateAudioIcons(true)).catch(() => updateAudioIcons(false));
-          }
-        }
+        setAndPlayAudioTrack(state.audioUrl || DEFAULT_TRACK_URL, false);
         bgAudio.volume = state.volume;
         quickVolumeSlider.value = state.volume;
 
@@ -1569,7 +1580,7 @@ Ogni veicolo nel nostro showroom viene selezionato, testato e certificato dai no
         });
       });
 
-      // Upload File Logo / Sfondo / Audio
+      // Upload File Logo / Sfondo
       document.getElementById('adminLogoUpload').addEventListener('change', async (e) => {
         const file = e.target.files[0];
         if (!file) return;
@@ -1727,8 +1738,8 @@ Ogni veicolo nel nostro showroom viene selezionato, testato e certificato dai no
         state.audioName = DEFAULT_TRACK_NAME;
         userMutedAudio = false;
         document.getElementById('adminAudioUrl').value = '';
-        applyStateToUI();
-        bgAudio.play().then(() => updateAudioIcons(true)).catch(() => {});
+        document.getElementById('currentTrackLabel').textContent = `Brano attivo: ${state.audioName}`;
+        setAndPlayAudioTrack(state.audioUrl, true);
       });
 
       document.getElementById('adminAudioUpload').addEventListener('change', (e) => {
@@ -1740,26 +1751,28 @@ Ogni veicolo nel nostro showroom viene selezionato, testato e certificato dai no
           state.audioName = file.name;
           userMutedAudio = false;
           document.getElementById('adminAudioUrl').value = '';
-          applyStateToUI();
-          bgAudio.play().then(() => updateAudioIcons(true)).catch(() => {});
+          document.getElementById('currentTrackLabel').textContent = `Brano attivo: ${state.audioName}`;
+          setAndPlayAudioTrack(state.audioUrl, true);
         };
         reader.readAsDataURL(file);
       });
 
-      document.getElementById('adminAudioUrl').addEventListener('change', (e) => {
+      document.getElementById('adminAudioUrl').addEventListener('input', (e) => {
         const url = e.target.value.trim();
-        if (url) {
+        if (url && (url.startsWith('http://') || url.startsWith('https://'))) {
           state.audioUrl = url;
           state.audioName = 'Brano Personalizzato (Link)';
           userMutedAudio = false;
-          applyStateToUI();
-          bgAudio.play().then(() => updateAudioIcons(true)).catch(() => {});
+          document.getElementById('currentTrackLabel').textContent = `Brano attivo: ${state.audioName}`;
+          setAndPlayAudioTrack(state.audioUrl, true);
         }
       });
 
       document.getElementById('adminVolumeSlider').addEventListener('input', (e) => {
         state.volume = parseFloat(e.target.value);
-        applyStateToUI();
+        bgAudio.volume = state.volume;
+        document.getElementById('adminVolVal').textContent = `${Math.round(state.volume * 100)}%`;
+        quickVolumeSlider.value = state.volume;
       });
 
       // Pulsante Salva Impostazioni Online
